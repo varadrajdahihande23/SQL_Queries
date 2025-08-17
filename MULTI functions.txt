@@ -1,0 +1,229 @@
+
+SQL*Plus: Release 10.2.0.1.0 - Production on Tue Apr 29 21:33:45 2025
+
+Copyright (c) 1982, 2005, Oracle.  All rights reserved.
+
+
+Connected to:
+Oracle Database 10g Enterprise Edition Release 10.2.0.1.0 - Production
+With the Partitioning, OLAP and Data Mining options
+
+SQL> SET PAGES 100 LINES 100
+SQL> SELECT MAX(SAL)
+  2  FROM EMP;
+
+  MAX(SAL)
+----------
+      5000
+
+SQL> SELECT MIN(SAL)
+  2  IN EMP;
+IN EMP
+*
+ERROR at line 2:
+ORA-00923: FROM keyword not found where expected
+
+
+SQL> SELECT MIN(SAL)
+  2  FROM EMP;
+
+  MIN(SAL)
+----------
+       800
+
+SQL> SELECT MAX(SAL)
+  2  FROM EMP
+  3  WHERE DEPTNO = 10;
+
+  MAX(SAL)
+----------
+      5000
+
+SQL> SELECT COUNT(*)
+  2  FROM EMP
+  3  WHERE SAL=3000 AND DEPTNO = 20;
+
+  COUNT(*)
+----------
+         2
+
+SQL> SELECT COUNT(*)
+  2  FROM EMP
+  3  WHERE SAL>3000;
+
+  COUNT(*)
+----------
+         1
+
+SQL> SELECT MAX(SAL)
+  2  FROM EMP
+  3  WHERE JOB='MANAGER';
+
+  MAX(SAL)
+----------
+      2975
+
+SQL> SELECT MAX(SAL)
+  2  FROM EMP
+  3  WHERE JOB = 'PRESIDENT';
+
+  MAX(SAL)
+----------
+      5000
+
+SQL> SELECT COUNT(*)
+  2  FROM EMP
+  3  WHERE HIREDATE LIKE '%87';
+
+  COUNT(*)
+----------
+         2
+
+SQL> SELECT COUNT(*)
+  2  FROM EMP
+  3  WHERE JOB IN ('MANAGER','SALESMAN');
+
+  COUNT(*)
+----------
+         7
+
+SQL> SELECT COUNT(*)
+  2  FROM EMP
+  3  WHERE HIREDATE LIKE '%DEC%';
+
+  COUNT(*)
+----------
+         3
+
+SQL> SELECT MAX(SAL)
+  2  FROM EMP
+  3  WHERE HIREDATE LIKE '%DEC%';
+
+  MAX(SAL)
+----------
+      3000
+
+SQL> SELECT SUM(SAL)
+  2  FROM EMP
+  3  WHERE ENAME LIKE '%TT%';
+
+  SUM(SAL)
+----------
+      3000
+
+SQL> SELECT SUM(SAL)
+  2  FROM EMP
+  3  WHERE ENAME LIKE '%N';
+
+  SUM(SAL)
+----------
+      2850
+
+SQL> SELECT COUNT(*)
+  2  FROM EMP
+  3  WHERE ENAME LIKE 'A%';
+
+  COUNT(*)
+----------
+         2
+
+SQL> SELECT COUNT(*)
+  2  FROM EMP
+  3  WHERE SAL>3000
+  4  AND DEPTNO = 10
+  5  AND ENAME LIKE 'K%G';
+
+  COUNT(*)
+----------
+         1
+
+SQL> SELECT MAX(SAL)
+  2  FROM EMP
+  3  WHERE HIREDATE>'31-DEC-81';
+
+  MAX(SAL)
+----------
+      3000
+
+SQL> SELECT MAX(SAL)
+  2  FROM EMP
+  3  WHERE ENAME LIKE 'A%';
+
+  MAX(SAL)
+----------
+      1600
+
+SQL> SELECT MIN(SAL)
+  2  FROM EMP
+  3  WHERE ENAME LIKE 'A%';
+
+  MIN(SAL)
+----------
+      1100
+
+SQL> SELECT AVG(SAL)
+  2  FROM EMP
+  3  WHERE ENAME LIKE '%T';
+
+  AVG(SAL)
+----------
+      3000
+
+SQL> SELECT SUM(SAL)
+  2  FROM EMP
+  3  WHERE JOB = 'SALESMAN';
+
+  SUM(SAL)
+----------
+      5600
+
+SQL> SELECT COUNT(*)
+  2  FROM EMP
+  3  WHERE COMM IS NOT NULL;
+
+  COUNT(*)
+----------
+         4
+
+SQL> SELECT COUNT(*)
+  2  FROM EMP
+  3  WHERE COMM IS NULL;
+
+  COUNT(*)
+----------
+        10
+
+SQL> SELECT COUNT(*)
+  2  FROM EMP
+  3  WHERE SAL>2000 AND DEPTNO=30;
+
+  COUNT(*)
+----------
+         1
+
+SQL> SELECT MAX(SAL)
+  2  FROM EMP
+  3  WHERE HIREDATE<'01-JAN-87';
+
+  MAX(SAL)
+----------
+      5000
+
+SQL> SELECT MAX(SAL)
+  2  FROM EMP
+  3  WHERE HIREDATE LIKE '%83';
+
+  MAX(SAL)
+----------
+
+
+SQL> SELECT AVG(SAL)
+  2  FROM EMP
+  3  WHERE DEPTNO=20
+  4  AND ENAME LIKE 'B%E';
+
+  AVG(SAL)
+----------
+
+
+SQL> 

@@ -1,0 +1,359 @@
+SQL> SELECT SAL*12 AS ANNUAL_SAL,LOC
+  2  FROM EMP E INNER JOIN DEPT D 
+  3  ON E.DEPTNO=D.DEPTNO
+  4  WHERE MGR = (SELECT EMPNO
+  5               FROM EMP
+  6               WHERE ENAME='KING');
+
+ANNUAL_SAL LOC
+---------- -------------
+     35700 DALLAS
+     34200 CHICAGO
+     29400 NEW YORK
+
+SQL> SELECT E.*,DNAME,LOC
+  2  FROM EMP E INNER JOIN DEPT D
+  3  ON E.DEPTNO=D.DEPTNO
+  4  WHERE E.DEPTNO IN (10,20)
+  5  AND COMM IS NULL;
+
+     EMPNO ENAME      JOB              MGR HIREDATE         SAL       COMM     DEPTNO DNAME          LOC
+---------- ---------- --------- ---------- --------- ---------- ---------- ---------- --------------
+      7369 SMITH      CLERK           7902 17-DEC-80        800                    20 RESEARCH       DALLAS
+      7566 JONES      MANAGER         7839 02-APR-81       2975                    20 RESEARCH       DALLAS
+      7782 CLARK      MANAGER         7839 09-JUN-81       2450                    10 ACCOUNTING     NEW YORK
+      7788 SCOTT      ANALYST         7566 19-APR-87       3000                    20 RESEARCH       DALLAS
+      7839 KING       PRESIDENT            17-NOV-81       5000                    10 ACCOUNTING     NEW YORK
+      7876 ADAMS      CLERK           7788 23-MAY-87       1100                    20 RESEARCH       DALLAS
+      7902 FORD       ANALYST         7566 03-DEC-81       3000                    20 RESEARCH       DALLAS
+      7934 MILLER     CLERK           7782 23-JAN-82       1300                    10 ACCOUNTING     NEW YORK
+
+8 rows selected.
+
+SQL> SELECT DNAME,ENAME
+  2  FROM EMP E INNER JOIN DEPT D
+  3  ON E.DEPTNO=D.DEPTNO
+  4  WHERE E.DEPTNO IN (10,20,30)
+  5  AND DNAME = 'RESEARCH'
+  6  AND SAL LIKE '%50';
+
+no rows selected
+
+SQL> SELECT DNAME,ENAME,LOC
+  2  FROM EMP E INNER JOIN DEPT D
+  3  ON E.DEPTNO=D.DEPTNO
+  4  WHERE HIREDATE < ALL (SELECT ENAME
+  5                        FROM (SELECT ROWNUM AS SRNO,EMP.*
+  6                              FROM EMP)
+  7                        WHERE SRNO IN (SELECT COUNT(*),COUNT(*)-1
+  8                                       FROM EMP));
+                      WHERE SRNO IN (SELECT COUNT(*),COUNT(*)-1
+                                     *
+ERROR at line 7:
+ORA-00913: too many values
+
+
+SQL> ED
+Wrote file afiedt.buf
+
+  1  SELECT DNAME,ENAME,LOC
+  2  FROM EMP E INNER JOIN DEPT D
+  3  ON E.DEPTNO=D.DEPTNO
+  4  WHERE HIREDATE < ALL (SELECT HIREDATE
+  5                        FROM (SELECT ROWNUM AS SRNO,EMP.*
+  6                              FROM EMP)
+  7                        WHERE SRNO IN (SELECT COUNT(*),COUNT(*)-1
+  8*                                      FROM EMP))
+SQL> /
+                      WHERE SRNO IN (SELECT COUNT(*),COUNT(*)-1
+                                     *
+ERROR at line 7:
+ORA-00913: too many values
+
+
+SQL> ED
+Wrote file afiedt.buf
+
+  1  SELECT DNAME,ENAME,LOC
+  2  FROM EMP E INNER JOIN DEPT D
+  3  ON E.DEPTNO=D.DEPTNO
+  4  WHERE HIREDATE < ALL (SELECT HIREDATE
+  5                        FROM (SELECT ROWNUM AS SRNO,EMP.*
+  6                              FROM EMP)
+  7                        WHERE SRNO IN (SELECT COUNT(*)
+  8                                       FROM EMP)
+  9                        AND SRNO IN (SELECT COUNT(*)-1
+ 10*                                      FROM EMP) )
+SQL> /
+
+DNAME          ENAME      LOC
+-------------- ---------- -------------
+RESEARCH       SMITH      DALLAS
+SALES          ALLEN      CHICAGO
+SALES          WARD       CHICAGO
+RESEARCH       JONES      DALLAS
+SALES          MARTIN     CHICAGO
+SALES          BLAKE      CHICAGO
+ACCOUNTING     CLARK      NEW YORK
+RESEARCH       SCOTT      DALLAS
+ACCOUNTING     KING       NEW YORK
+SALES          TURNER     CHICAGO
+RESEARCH       ADAMS      DALLAS
+SALES          JAMES      CHICAGO
+RESEARCH       FORD       DALLAS
+ACCOUNTING     MILLER     NEW YORK
+
+14 rows selected.
+
+SQL> ED
+Wrote file afiedt.buf
+
+  1  SELECT DNAME,ENAME,LOC
+  2  FROM EMP E INNER JOIN DEPT D
+  3  ON E.DEPTNO=D.DEPTNO
+  4  WHERE HIREDATE < ALL (SELECT HIREDATE
+  5                        FROM (SELECT ROWNUM AS SRNO,EMP.*
+  6                              FROM EMP)
+  7*                       WHERE SRNO IN (13,14))
+SQL> /
+
+DNAME          ENAME      LOC
+-------------- ---------- -------------
+RESEARCH       SMITH      DALLAS
+SALES          ALLEN      CHICAGO
+SALES          WARD       CHICAGO
+RESEARCH       JONES      DALLAS
+SALES          MARTIN     CHICAGO
+SALES          BLAKE      CHICAGO
+ACCOUNTING     CLARK      NEW YORK
+ACCOUNTING     KING       NEW YORK
+SALES          TURNER     CHICAGO
+
+9 rows selected.
+
+SQL> ED
+Wrote file afiedt.buf
+
+  1  SELECT DNAME,ENAME,LOC
+  2  FROM EMP E INNER JOIN DEPT D
+  3  ON E.DEPTNO=D.DEPTNO
+  4  WHERE HIREDATE < ALL (SELECT HIREDATE
+  5                        FROM (SELECT ROWNUM AS SRNO,EMP.*
+  6                              FROM EMP
+  7                              ORDER BY SRNO DESC)
+  8*                       WHERE SRNO IN (1,2))
+SQL> /
+
+no rows selected
+
+SQL> ED
+Wrote file afiedt.buf
+
+  1  SELECT DNAME,ENAME,LOC
+  2  FROM EMP E INNER JOIN DEPT D
+  3  ON E.DEPTNO=D.DEPTNO
+  4  WHERE HIREDATE < ALL (SELECT HIREDATE
+  5                        FROM (SELECT ROWNUM AS SRNO,EMP.*
+  6                              FROM EMP
+  7                              ORDER BY SRNO DESC)
+  8*                       WHERE SRNO IN (1,2))
+  9  /
+
+no rows selected
+
+SQL> SELECT DNAME,ENAME
+  2  FROM DEPT D INNER JOIN EMP E
+  3  ON D.DEPTNO=E.DEPTNO
+  4  WHERE SUBSTR(ENAME,-1,1) NOT IN ('A','E','I','O','U');
+
+DNAME          ENAME
+-------------- ----------
+RESEARCH       SMITH
+SALES          ALLEN
+SALES          WARD
+RESEARCH       JONES
+SALES          MARTIN
+ACCOUNTING     CLARK
+RESEARCH       SCOTT
+ACCOUNTING     KING
+SALES          TURNER
+RESEARCH       ADAMS
+SALES          JAMES
+RESEARCH       FORD
+ACCOUNTING     MILLER
+
+13 rows selected.
+
+SQL> SELECT E1.SAL,D1.LOCE1.DEPTNO
+  2  FROM EMP E1 JOIN EMP E2
+  3  ON E1.EMPNO = E2.MGR INNER JOIN DEPT D1
+  4  ON D1.DEPTNO=E1.DEPTNO INNER JOIN DEPT D2
+  5  ON D2.DEPTNO= E2.DEPTNO
+  6  WHERE D2.LOC LIKE '%S';
+SELECT E1.SAL,D1.LOCE1.DEPTNO
+              *
+ERROR at line 1:
+ORA-00904: "D1"."LOCE1"."DEPTNO": invalid identifier
+
+
+SQL> ED
+Wrote file afiedt.buf
+
+  1  SELECT E1.SAL,D1.LOC,E1.DEPTNO
+  2  FROM EMP E1 JOIN EMP E2
+  3  ON E1.EMPNO = E2.MGR INNER JOIN DEPT D1
+  4  ON D1.DEPTNO=E1.DEPTNO INNER JOIN DEPT D2
+  5  ON D2.DEPTNO= E2.DEPTNO
+  6* WHERE D2.LOC LIKE '%S'
+SQL> /
+
+       SAL LOC               DEPTNO
+---------- ------------- ----------
+      3000 DALLAS                20
+      5000 NEW YORK              10
+      2975 DALLAS                20
+      3000 DALLAS                20
+      2975 DALLAS                20
+
+SQL> SELECT EMPNO,LOC
+  2  FROM EMP E INNER JOIN DEPT D
+  3  ON E.DEPTNO=D.DEPTNO
+  4  WHERE HIREDATE = '01-JAN-81'
+  5  AND LOC = 'DALLAS';
+
+no rows selected
+
+SQL> SELECT ENAME,LOC,SAL
+  2  FROM EMP E INNER JOIN DEPT D
+  3  ON E.DEPTNO=D.DEPTNO
+  4  WHERE EMPNO IN (7369,7488);
+
+ENAME      LOC                  SAL
+---------- ------------- ----------
+SMITH      DALLAS               800
+
+SQL> SELECT *
+  2  FROM EMP;
+
+     EMPNO ENAME      JOB              MGR HIREDATE         SAL       COMM     DEPTNO
+---------- ---------- --------- ---------- --------- ---------- ---------- ----------
+      7369 SMITH      CLERK           7902 17-DEC-80        800                    20
+      7499 ALLEN      SALESMAN        7698 20-FEB-81       1600        300         30
+      7521 WARD       SALESMAN        7698 22-FEB-81       1250        500         30
+      7566 JONES      MANAGER         7839 02-APR-81       2975                    20
+      7654 MARTIN     SALESMAN        7698 28-SEP-81       1250       1400         30
+      7698 BLAKE      MANAGER         7839 01-MAY-81       2850                    30
+      7782 CLARK      MANAGER         7839 09-JUN-81       2450                    10
+      7788 SCOTT      ANALYST         7566 19-APR-87       3000                    20
+      7839 KING       PRESIDENT            17-NOV-81       5000                    10
+      7844 TURNER     SALESMAN        7698 08-SEP-81       1500          0         30
+      7876 ADAMS      CLERK           7788 23-MAY-87       1100                    20
+      7900 JAMES      CLERK           7698 03-DEC-81        950                    30
+      7902 FORD       ANALYST         7566 03-DEC-81       3000                    20
+      7934 MILLER     CLERK           7782 23-JAN-82       1300                    10
+
+14 rows selected.
+
+SQL> SELECT ENAME,LOC
+  2  FROM EMP E INNER JOIN DEPT D
+  3  ON E.DEPTNO = D.DEPTNO
+  4  WHERE SAL < (SELECT SAL
+  5               FROM EMP
+  6               WHERE ENAME='KING')
+  7  AND SAL > (SELECT SAL
+  8             FROM EMP
+  9             WHERE ENAME='SMITH')
+ 10  AND E.DEPTNO=30
+ 11  AND DNAME='SALES';
+
+ENAME      LOC
+---------- -------------
+ALLEN      CHICAGO
+WARD       CHICAGO
+MARTIN     CHICAGO
+BLAKE      CHICAGO
+TURNER     CHICAGO
+JAMES      CHICAGO
+
+6 rows selected.
+
+SQL> SELECT COMM,LOC
+  2  FROM EMP E INNER JOIN DEPT D
+  3  ON E.DEPTNO=D.DEPTNO
+  4  WHERE MGR= 7902
+  5  AND DNAME IN ('ACCOUNTING','RESEARCH');
+
+      COMM LOC
+---------- -------------
+           DALLAS
+
+SQL> SELECT LOC,DNAME,ENAME
+  2  FROM EMP E INNER JOIN DEPT D
+  3  ON E.DEPTNO = D.DEPTNO
+  4  WHERE HIREDATE < (SELECT HIREDATE
+  5                    FROM EMP
+  6                    WHERE EMPNO IN ALL (SELECT EMPNO
+  7                                        FROM (SELECT ROWNUM AS SRNO1,EMP.*
+  8                                              FROM (SELECT ROWNUM AS SRNO 2,EMP.*
+  9                                                    FROM EMP
+ 10                                                    ORDER BY SRNO2 DESC)
+ 11                                              )
+ 12                                        WHERE SRNO1 IN (1,2)));
+                  WHERE EMPNO IN ALL (SELECT EMPNO
+                                 *
+ERROR at line 6:
+ORA-00936: missing expression
+
+
+SQL> ED
+Wrote file afiedt.buf
+
+  1  SELECT LOC,DNAME,ENAME
+  2  FROM EMP E INNER JOIN DEPT D
+  3  ON E.DEPTNO = D.DEPTNO
+  4  WHERE HIREDATE < ALL(SELECT HIREDATE
+  5                       FROM EMP
+  6                       WHERE EMPNO IN (SELECT EMPNO
+  7                                        FROM (SELECT ROWNUM AS SRNO1,EMP.*
+  8                                              FROM (SELECT ROWNUM AS SRNO2,EMP.*
+  9                                                    FROM EMP
+ 10                                                    ORDER BY SRNO2 DESC))
+ 11*                                             WHERE SRNO1 IN (1,2)))
+SQL> /
+                                      FROM (SELECT ROWNUM AS SRNO1,EMP.*
+                                                                       *
+ERROR at line 7:
+ORA-00904: "EMP": invalid identifier
+
+
+SQL> ED
+Wrote file afiedt.buf
+
+  1  SELECT LOC,DNAME,ENAME
+  2  FROM EMP E INNER JOIN DEPT D
+  3  ON E.DEPTNO = D.DEPTNO
+  4  WHERE HIREDATE < ALL(SELECT HIREDATE
+  5                       FROM EMP
+  6                       WHERE EMPNO IN (SELECT EMPNO
+  7                                        FROM (SELECT ROWNUM AS SRNO1,EMPNO
+  8                                              FROM (SELECT ROWNUM AS SRNO2,EMP.*
+  9                                                    FROM EMP
+ 10                                                    ORDER BY SRNO2 DESC))
+ 11*                                             WHERE SRNO1 IN (1,2)))
+SQL> /
+
+LOC           DNAME          ENAME
+------------- -------------- ----------
+DALLAS        RESEARCH       SMITH
+CHICAGO       SALES          ALLEN
+CHICAGO       SALES          WARD
+DALLAS        RESEARCH       JONES
+CHICAGO       SALES          MARTIN
+CHICAGO       SALES          BLAKE
+NEW YORK      ACCOUNTING     CLARK
+NEW YORK      ACCOUNTING     KING
+CHICAGO       SALES          TURNER
+
+9 rows selected.
+
+SQL> 
